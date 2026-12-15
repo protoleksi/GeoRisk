@@ -1,0 +1,23 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python bytecode and caches
+__pycache__/
+*.pyc
+
+# IDE and editors
+.idea/
+.vscode/
+
+# Django, local database, secrets, and logs
+db.sqlite3
+.env
+staticfiles/
+media/
+*.log
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
