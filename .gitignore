@@ -1,14 +1,17 @@
 # Virtual environments
 .venv/
 venv/
+env/
 
 # Python bytecode and caches
 __pycache__/
 *.pyc
+*.pyproj.user
 
 # IDE and editors
 .idea/
 .vscode/
+.vs/
 
 # Django, local database, secrets, and logs
 db.sqlite3
