@@ -1,0 +1,128 @@
+{% extends 'core/base.html' %}
+
+{% block title %}
+    Отчёт #{{ report.pk }} — {{ report.zone.name }} — GeoRisk
+{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <div class="report-header">
+            <div>
+                <h1>Отчёт по зоне «{{ report.zone.name }}»</h1>
+                <p class="subtitle">
+                    Отчёт #{{ report.pk }} от
+                    {{ report.created_at|date:'d.m.Y H:i' }} UTC
+                </p>
+            </div>
+            <a
+                href="{% url 'core:zone_edit' report.zone.pk %}"
+                class="btn-secondary"
+            >
+                Изменить параметры
+            </a>
+        </div>
+
+        {% if report.is_partial_data %}
+            <div class="message message-warning">
+                Неполные данные: API USGS был недоступен, расчёт выполнен по
+                ранее сохранённым событиям.
+            </div>
+        {% endif %}
+
+        <h2>Параметры расчёта</h2>
+        <dl class="params-list">
+            <div class="param-item">
+                <dt>Радиус</dt>
+                <dd>{{ report.radius_km|floatformat:1 }} км</dd>
+            </div>
+            <div class="param-item">
+                <dt>Мин. магнитуда</dt>
+                <dd>{{ report.min_magnitude|floatformat:1 }}</dd>
+            </div>
+            <div class="param-item">
+                <dt>Глубина анализа</dt>
+                <dd>{{ report.days_back }} дн.</dd>
+            </div>
+        </dl>
+
+        <h2>Сводка</h2>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <span class="metric-label">Индекс риска</span>
+                <span class="metric-value">
+                    {{ report.risk_index|floatformat:1 }}
+                </span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Уровень риска</span>
+                <span class="risk-badge risk-{{ report.risk_level }}">
+                    {{ level_label }}
+                </span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Событий</span>
+                <span class="metric-value">{{ report.events_count }}</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Макс. магнитуда</span>
+                <span class="metric-value">
+                    {% if report.max_magnitude is not None %}
+                        {{ report.max_magnitude|floatformat:1 }}
+                    {% else %}
+                        нет данных
+                    {% endif %}
+                </span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Средняя глубина</span>
+                <span class="metric-value">
+                    {% if report.avg_depth_km is not None %}
+                        {{ report.avg_depth_km|floatformat:1 }} км
+                    {% else %}
+                        нет данных
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Учтённые события</h2>
+        {% if report_events %}
+            <div class="table-wrapper">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Дата (UTC)</th>
+                            <th>Место</th>
+                            <th>Магнитуда</th>
+                            <th>Глубина (км)</th>
+                            <th>Расстояние (км)</th>
+                            <th>Вес</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in report_events %}
+                            <tr>
+                                <td>
+                                    {{ item.earthquake.occurred_at|date:'d.m.Y H:i' }}
+                                </td>
+                                <td>{{ item.earthquake.place }}</td>
+                                <td>
+                                    {{ item.earthquake.magnitude|floatformat:1 }}
+                                </td>
+                                <td>
+                                    {{ item.earthquake.depth_km|floatformat:1 }}
+                                </td>
+                                <td>{{ item.distance_km|floatformat:1 }}</td>
+                                <td>{{ item.weight|floatformat:3 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">Событий не найдено</p>
+        {% endif %}
+    </section>
+{% endblock %}
