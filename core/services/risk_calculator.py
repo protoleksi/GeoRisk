@@ -30,6 +30,13 @@ class RiskCalculator:
     LEVEL_HIGH = 'high'
     LEVEL_CRITICAL = 'critical'
 
+    LEVEL_LABELS = {
+        LEVEL_LOW: 'Низкий',
+        LEVEL_MODERATE: 'Умеренный',
+        LEVEL_HIGH: 'Высокий',
+        LEVEL_CRITICAL: 'Критический',
+    }
+
     def select_events(self, zone, now):
         """Возвращает пары (Earthquake, distance_km) внутри радиуса зоны."""
         start_time = now - timedelta(days=zone.days_back)
