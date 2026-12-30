@@ -1,0 +1,168 @@
+{% extends 'core/base.html' %}
+
+{% block title %}
+    История отчётов — {{ zone.name }} — GeoRisk
+{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <div class="report-header">
+            <div>
+                <h1>История отчётов — «{{ zone.name }}»</h1>
+                <p class="subtitle">
+                    Текущие параметры: {{ zone.latitude|floatformat:2 }},
+                    {{ zone.longitude|floatformat:2 }};
+                    {{ zone.radius_km|floatformat:0 }} км;
+                    M≥{{ zone.min_magnitude|floatformat:1 }};
+                    {{ zone.days_back }} дн.
+                </p>
+            </div>
+            <div class="header-actions">
+                <a
+                    href="{% url 'core:zone_edit' zone.pk %}"
+                    class="btn-secondary"
+                >
+                    Изменить параметры
+                </a>
+                <form
+                    method="post"
+                    action="{% url 'core:zone_recalculate' zone.pk %}"
+                    class="inline-form"
+                >
+                    {% csrf_token %}
+                    <button type="submit" class="btn-primary">
+                        Пересчитать
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <h2>Статистика по всем отчётам зоны</h2>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <span class="metric-label">Отчётов</span>
+                <span class="metric-value">{{ stats.reports_count }}</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Средний индекс</span>
+                <span class="metric-value">
+                    {% if stats.avg_risk_index is not None %}
+                        {{ stats.avg_risk_index|floatformat:1 }}
+                    {% else %}
+                        нет данных
+                    {% endif %}
+                </span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Макс. индекс</span>
+                <span class="metric-value">
+                    {% if stats.max_risk_index is not None %}
+                        {{ stats.max_risk_index|floatformat:1 }}
+                    {% else %}
+                        нет данных
+                    {% endif %}
+                </span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Макс. магнитуда</span>
+                <span class="metric-value">
+                    {% if stats.max_magnitude is not None %}
+                        {{ stats.max_magnitude|floatformat:1 }}
+                    {% else %}
+                        нет данных
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Список отчётов</h2>
+        <form method="get" class="filter-form">
+            <div class="filter-field">
+                <label for="{{ form.risk_level.id_for_label }}">
+                    {{ form.risk_level.label }}
+                </label>
+                {{ form.risk_level }}
+            </div>
+            <div class="filter-field">
+                <label for="{{ form.ordering.id_for_label }}">
+                    {{ form.ordering.label }}
+                </label>
+                {{ form.ordering }}
+            </div>
+            <button type="submit" class="btn-secondary">Применить</button>
+        </form>
+
+        {% if reports %}
+            <div class="table-wrapper">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Дата (UTC)</th>
+                            <th>Параметры (снимок)</th>
+                            <th>Событий</th>
+                            <th>Макс. магнитуда</th>
+                            <th>Индекс</th>
+                            <th>Уровень</th>
+                            <th>Отчёт</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                            <tr>
+                                <td>
+                                    {{ report.created_at|date:'d.m.Y H:i' }}
+                                    {% if report.is_partial_data %}
+                                        <span class="partial-note">
+                                            (неполные данные)
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ report.radius_km|floatformat:0 }} км;
+                                    M≥{{ report.min_magnitude|floatformat:1 }};
+                                    {{ report.days_back }} дн.
+                                </td>
+                                <td>{{ report.events_count }}</td>
+                                <td>
+                                    {% if report.max_magnitude is not None %}
+                                        {{ report.max_magnitude|floatformat:1 }}
+                                    {% else %}
+                                        нет данных
+                                    {% endif %}
+                                </td>
+                                <td>{{ report.risk_index|floatformat:1 }}</td>
+                                <td>
+                                    <span class="risk-text risk-{{ report.risk_level }}">
+                                        {% if report.risk_level == 'low' %}
+                                            {{ level_labels.low }}
+                                        {% elif report.risk_level == 'moderate' %}
+                                            {{ level_labels.moderate }}
+                                        {% elif report.risk_level == 'high' %}
+                                            {{ level_labels.high }}
+                                        {% elif report.risk_level == 'critical' %}
+                                            {{ level_labels.critical }}
+                                        {% else %}
+                                            {{ report.risk_level }}
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a
+                                        href="{% url 'core:report_detail' report.pk %}"
+                                        class="action-link"
+                                    >
+                                        Открыть
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">Отчётов не найдено</p>
+        {% endif %}
+    </section>
+{% endblock %}

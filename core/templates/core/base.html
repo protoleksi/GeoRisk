@@ -10,8 +10,9 @@
 <body>
     <header class="site-header">
         <div class="container header-inner">
-            <a href="{% url 'core:zone_create' %}" class="brand">GeoRisk</a>
+            <a href="{% url 'core:zone_list' %}" class="brand">GeoRisk</a>
             <nav class="site-nav">
+                <a href="{% url 'core:zone_list' %}">Зоны</a>
                 <a href="{% url 'core:zone_create' %}">Новая зона</a>
             </nav>
         </div>

@@ -1,0 +1,85 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Геозоны — GeoRisk{% endblock %}
+
+{% block content %}
+    <section class="card">
+        <div class="report-header">
+            <div>
+                <h1>Геозоны</h1>
+                <p class="subtitle">
+                    Список зон наблюдения и статистика рассчитанных отчётов.
+                </p>
+            </div>
+            <a href="{% url 'core:zone_create' %}" class="btn-primary">
+                Новая зона
+            </a>
+        </div>
+
+        {% if zones %}
+            <div class="table-wrapper">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Параметры</th>
+                            <th>Отчётов</th>
+                            <th>Последний отчёт (UTC)</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for zone in zones %}
+                            <tr>
+                                <td>{{ zone.name }}</td>
+                                <td>
+                                    {{ zone.latitude|floatformat:2 }},
+                                    {{ zone.longitude|floatformat:2 }};
+                                    {{ zone.radius_km|floatformat:0 }} км;
+                                    M≥{{ zone.min_magnitude|floatformat:1 }};
+                                    {{ zone.days_back }} дн.
+                                </td>
+                                <td>{{ zone.reports_count }}</td>
+                                <td>
+                                    {% if zone.last_report_at %}
+                                        {{ zone.last_report_at|date:'d.m.Y H:i' }}
+                                    {% else %}
+                                        нет данных
+                                    {% endif %}
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="actions-group">
+                                        <a
+                                            href="{% url 'core:zone_reports' zone.pk %}"
+                                            class="action-link"
+                                        >
+                                            История
+                                        </a>
+                                        <a
+                                            href="{% url 'core:zone_edit' zone.pk %}"
+                                            class="action-link"
+                                        >
+                                            Изменить
+                                        </a>
+                                        <form
+                                            method="post"
+                                            action="{% url 'core:zone_recalculate' zone.pk %}"
+                                            class="inline-form"
+                                        >
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-link">
+                                                Пересчитать
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">Зон пока нет</p>
+        {% endif %}
+    </section>
+{% endblock %}
