@@ -1,6 +1,22 @@
 from django import forms
 
 from core.models import WatchZone
+from core.services.reports import DEFAULT_ORDERING
+from core.services.risk_calculator import RiskCalculator
+
+ORDERING_CHOICES = (
+    ('-created_at', 'Сначала новые'),
+    ('created_at', 'Сначала старые'),
+    ('-risk_index', 'Индекс: по убыванию'),
+    ('risk_index', 'Индекс: по возрастанию'),
+    ('-max_magnitude', 'Макс. магнитуда: по убыванию'),
+    ('max_magnitude', 'Макс. магнитуда: по возрастанию'),
+)
+
+RISK_LEVEL_CHOICES = [
+    ('', 'Все уровни'),
+    *RiskCalculator.LEVEL_LABELS.items(),
+]
 
 
 class WatchZoneForm(forms.ModelForm):
@@ -43,3 +59,17 @@ class WatchZoneForm(forms.ModelForm):
         if not name:
             raise forms.ValidationError('Введите название зоны.')
         return name
+
+
+class ReportFilterForm(forms.Form):
+    risk_level = forms.ChoiceField(
+        label='Уровень риска',
+        choices=RISK_LEVEL_CHOICES,
+        required=False,
+    )
+    ordering = forms.ChoiceField(
+        label='Сортировка',
+        choices=ORDERING_CHOICES,
+        required=False,
+        initial=DEFAULT_ORDERING,
+    )
